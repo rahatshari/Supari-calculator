@@ -24,39 +24,57 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <script>
-    if (window.location.protocol === 'https:' && window.location.hostname !== 'localhost') {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          for (var i = 0; i < regs.length; i++) regs[i].unregister();
-        });
-      }
-      if ('caches' in window) {
-        caches.keys().then(function(keys) {
-          for (var i = 0; i < keys.length; i++) caches.delete(keys[i]);
-        });
-      }
-    }
-
-    function forceReload() {
-      try {
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function(regs) {
-            for (var i = 0; i < regs.length; i++) regs[i].unregister();
-          });
-        }
-        if ('caches' in window) {
-          caches.keys().then(function(keys) {
-            for (var i = 0; i < keys.length; i++) caches.delete(keys[i]);
-          });
-        }
-      } catch (e) {}
-      window.location.reload();
-    }
-  </script>
+  <style>
+    html,body{margin:0;padding:0;background:#f1f5f9;font-family:'Noto Sans Bengali',system-ui,-apple-system,sans-serif}
+    .boot-shell{width:100%;display:flex;justify-content:center;min-height:100dvh;background:#f1f5f9}
+    .boot-frame{width:100%;max-width:520px;min-height:100dvh;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 35px rgba(0,0,0,.05)}
+    .boot-bar{background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(16,185,129,.25)}
+    .boot-pill{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}
+    .boot-title{font-size:17px;font-weight:700;margin:0}
+    .boot-body{padding:16px;flex:1}
+    .boot-hero{text-align:center;padding:24px 16px 18px}
+    .boot-logo{width:76px;height:76px;border-radius:20px;margin:0 auto 12px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 6px 14px rgba(16,185,129,.18)}
+    .boot-h2{margin:0 0 6px;font-size:22px;font-weight:800;color:#0f172a}
+    .boot-sub{margin:0;font-size:13px;color:#64748b}
+    .boot-card{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+    .boot-ico{width:56px;height:56px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+    .boot-card h3{margin:0 0 3px;font-size:16px;font-weight:800;color:#0f172a}
+    .boot-card p{margin:0;font-size:12.5px;color:#64748b}
+  </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="boot-shell" aria-hidden="true">
+      <div class="boot-frame">
+        <div class="boot-bar">
+          <span class="boot-pill">সেটিংস</span>
+          <h1 class="boot-title">সুপারি হিসাব অ্যাপ</h1>
+          <span class="boot-pill">হিস্ট্রি</span>
+        </div>
+        <div class="boot-body">
+          <div class="boot-hero">
+            <div class="boot-logo">🌴</div>
+            <h2 class="boot-h2">সুপারি হিসাব অ্যাপ</h2>
+            <p class="boot-sub">আপনি কোন হিসাবটি করতে চান নিচে নির্বাচন করুন</p>
+          </div>
+          <div class="boot-card">
+            <div class="boot-ico">🟠</div>
+            <div>
+              <h3>কাঁচা-পাকা সুপারি হিসাব</h3>
+              <p>কুড়ি, ঘা ও পিস অনুযায়ী হিসাব এবং দর যাচাই</p>
+            </div>
+          </div>
+          <div class="boot-card">
+            <div class="boot-ico">🟤</div>
+            <div>
+              <h3>শুকনো সুপারির হিসাব</h3>
+              <p>বস্তা ও মোট ওজন হিসাব এবং খালি বস্তার ওজন বাদ</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

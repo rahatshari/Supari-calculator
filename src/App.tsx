@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import {
   AppView,
@@ -9,23 +9,45 @@ import {
   PendingKroyItem,
 } from './types';
 import { getTodayDateStr, toBnNum } from './utils/bengali';
-import { RenderMemoResult } from './utils/exportMemo';
+import type { RenderMemoResult } from './utils/exportMemo';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Toast } from './components/Toast';
-import { ConfirmModal } from './components/ConfirmModal';
-import { ImagePreviewModal } from './components/ImagePreviewModal';
-import { KroyConfirmModal } from './components/KroyConfirmModal';
-import { IosInstallModal } from './components/IosInstallModal';
-import { SettingsModal } from './components/SettingsModal';
-import { HistoryDrawer } from './components/HistoryDrawer';
-import { UpdateNotificationModal } from './components/UpdateNotificationModal';
-import { checkForUpdates } from './utils/updateChecker';
-import { AppUpdateInfo } from './config/version';
 import { HomeView } from './components/HomeView';
-import { KachaPakaView } from './components/KachaPakaView';
-import { ShuknoView } from './components/ShuknoView';
-import { KroyKhataView } from './components/KroyKhataView';
+import type { AppUpdateInfo } from './config/version';
+
+const KachaPakaView = lazy(() =>
+  import('./components/KachaPakaView').then((m) => ({ default: m.KachaPakaView }))
+);
+const ShuknoView = lazy(() =>
+  import('./components/ShuknoView').then((m) => ({ default: m.ShuknoView }))
+);
+const KroyKhataView = lazy(() =>
+  import('./components/KroyKhataView').then((m) => ({ default: m.KroyKhataView }))
+);
+const ConfirmModal = lazy(() =>
+  import('./components/ConfirmModal').then((m) => ({ default: m.ConfirmModal }))
+);
+const ImagePreviewModal = lazy(() =>
+  import('./components/ImagePreviewModal').then((m) => ({ default: m.ImagePreviewModal }))
+);
+const KroyConfirmModal = lazy(() =>
+  import('./components/KroyConfirmModal').then((m) => ({ default: m.KroyConfirmModal }))
+);
+const IosInstallModal = lazy(() =>
+  import('./components/IosInstallModal').then((m) => ({ default: m.IosInstallModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const HistoryDrawer = lazy(() =>
+  import('./components/HistoryDrawer').then((m) => ({ default: m.HistoryDrawer }))
+);
+const UpdateNotificationModal = lazy(() =>
+  import('./components/UpdateNotificationModal').then((m) => ({
+    default: m.UpdateNotificationModal,
+  }))
+);
 
 const KACHA_HIST_KEY = 'supari_history_kacha';
 const SHUKNO_HIST_KEY = 'supari_history_shukno';
@@ -322,6 +344,7 @@ export const App: React.FC = () => {
       try {
         if (!autoUpdateEnabled) return;
         if (!navigator.onLine) return;
+        const { checkForUpdates } = await import('./utils/updateChecker');
         const info = await checkForUpdates();
         if (info.hasUpdate) {
           setUpdateInfo(info);
@@ -699,134 +722,150 @@ export const App: React.FC = () => {
         />
       )}
 
-      {currentView === 'kacha-paka' && (
-        <KachaPakaView
-          items={kachaItems}
-          setItems={setKachaItems}
-          ghaRule={kachaGhaRule}
-          setGhaRule={setKachaGhaRule}
-          kroyKhataEnabled={kroyKhataEnabled}
-          onOpenConfirmModal={(title, msg, onOk) =>
-            setConfirmModal({ isOpen: true, title, message: msg, onOk })
-          }
-          onToast={showToast}
-          onSaveHistory={handleSaveKachaHistory}
-          onOpenKroyAddModal={(item) => setPendingKroyItem(item)}
-          onShowImagePreview={(data) => setImagePreviewData(data)}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-        />
-      )}
+      <Suspense fallback={<div className="view-panel active" style={{ minHeight: '60vh' }} />}>
+        {currentView === 'kacha-paka' && (
+          <KachaPakaView
+            items={kachaItems}
+            setItems={setKachaItems}
+            ghaRule={kachaGhaRule}
+            setGhaRule={setKachaGhaRule}
+            kroyKhataEnabled={kroyKhataEnabled}
+            onOpenConfirmModal={(title, msg, onOk) =>
+              setConfirmModal({ isOpen: true, title, message: msg, onOk })
+            }
+            onToast={showToast}
+            onSaveHistory={handleSaveKachaHistory}
+            onOpenKroyAddModal={(item) => setPendingKroyItem(item)}
+            onShowImagePreview={(data) => setImagePreviewData(data)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+          />
+        )}
 
-      {currentView === 'shukno' && (
-        <ShuknoView
-          bags={shuknoBags}
-          setBags={setShuknoBags}
-          baseRule={shuknoBaseRule}
-          setBaseRule={setShuknoBaseRule}
-          pricePerHajar={shuknoPricePerHajar}
-          setPricePerHajar={setShuknoPricePerHajar}
-          deductedEmptyKg={shuknoDeductedEmptyKg}
-          setDeductedEmptyKg={setShuknoDeductedEmptyKg}
-          kroyKhataEnabled={kroyKhataEnabled}
-          onOpenConfirmModal={(title, msg, onOk) =>
-            setConfirmModal({ isOpen: true, title, message: msg, onOk })
-          }
-          onToast={showToast}
-          onSaveHistory={handleSaveShuknoHistory}
-          onOpenKroyAddModal={(item) => setPendingKroyItem(item)}
-          onShowImagePreview={(data) => setImagePreviewData(data)}
-        />
-      )}
+        {currentView === 'shukno' && (
+          <ShuknoView
+            bags={shuknoBags}
+            setBags={setShuknoBags}
+            baseRule={shuknoBaseRule}
+            setBaseRule={setShuknoBaseRule}
+            pricePerHajar={shuknoPricePerHajar}
+            setPricePerHajar={setShuknoPricePerHajar}
+            deductedEmptyKg={shuknoDeductedEmptyKg}
+            setDeductedEmptyKg={setShuknoDeductedEmptyKg}
+            kroyKhataEnabled={kroyKhataEnabled}
+            onOpenConfirmModal={(title, msg, onOk) =>
+              setConfirmModal({ isOpen: true, title, message: msg, onOk })
+            }
+            onToast={showToast}
+            onSaveHistory={handleSaveShuknoHistory}
+            onOpenKroyAddModal={(item) => setPendingKroyItem(item)}
+            onShowImagePreview={(data) => setImagePreviewData(data)}
+          />
+        )}
 
-      {currentView === 'kroy-khata' && (
-        <KroyKhataView
-          kroyDb={kroyDb}
-          setKroyDb={setKroyDb}
-          activeDate={activeKroyDate}
-          setActiveDate={setActiveKroyDate}
-          onOpenConfirmModal={(title, msg, onOk) =>
-            setConfirmModal({ isOpen: true, title, message: msg, onOk })
-          }
-          onToast={showToast}
-          onShowImagePreview={(data) => setImagePreviewData(data)}
-        />
-      )}
+        {currentView === 'kroy-khata' && (
+          <KroyKhataView
+            kroyDb={kroyDb}
+            setKroyDb={setKroyDb}
+            activeDate={activeKroyDate}
+            setActiveDate={setActiveKroyDate}
+            onOpenConfirmModal={(title, msg, onOk) =>
+              setConfirmModal({ isOpen: true, title, message: msg, onOk })
+            }
+            onToast={showToast}
+            onShowImagePreview={(data) => setImagePreviewData(data)}
+          />
+        )}
+      </Suspense>
 
       <Footer />
 
       {/* Global Modals & Notifications */}
       <Toast message={toastMessage} />
 
-      <ConfirmModal
-        isOpen={confirmModal.isOpen}
-        title={confirmModal.title}
-        message={confirmModal.message}
-        onConfirm={() => {
-          confirmModal.onOk();
-          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-        }}
-        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
-      />
+      <Suspense fallback={null}>
+        {confirmModal.isOpen && (
+          <ConfirmModal
+            isOpen={confirmModal.isOpen}
+            title={confirmModal.title}
+            message={confirmModal.message}
+            onConfirm={() => {
+              confirmModal.onOk();
+              setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+            }}
+            onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+          />
+        )}
 
-      <ImagePreviewModal
-        data={imagePreviewData}
-        onClose={() => setImagePreviewData(null)}
-        onToast={showToast}
-      />
+        {imagePreviewData && (
+          <ImagePreviewModal
+            data={imagePreviewData}
+            onClose={() => setImagePreviewData(null)}
+            onToast={showToast}
+          />
+        )}
 
-      {pendingKroyItem && (
-        <KroyConfirmModal
-          pendingItem={pendingKroyItem}
-          onConfirm={handleConfirmSaveToKroy}
-          onCancel={() => setPendingKroyItem(null)}
-        />
-      )}
+        {pendingKroyItem && (
+          <KroyConfirmModal
+            pendingItem={pendingKroyItem}
+            onConfirm={handleConfirmSaveToKroy}
+            onCancel={() => setPendingKroyItem(null)}
+          />
+        )}
 
-      <IosInstallModal
-        isOpen={isIosModalOpen}
-        onClose={() => setIsIosModalOpen(false)}
-      />
+        {isIosModalOpen && (
+          <IosInstallModal
+            isOpen={isIosModalOpen}
+            onClose={() => setIsIosModalOpen(false)}
+          />
+        )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        kroyKhataEnabled={kroyKhataEnabled}
-        onToggleKroyKhata={handleToggleKroyKhata}
-        autoUpdateEnabled={autoUpdateEnabled}
-        onToggleAutoUpdate={handleToggleAutoUpdate}
-        onShowUpdateModal={(info) => {
-          setUpdateInfo(info);
-          setIsUpdateModalOpen(true);
-        }}
-        onToast={showToast}
-      />
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            kroyKhataEnabled={kroyKhataEnabled}
+            onToggleKroyKhata={handleToggleKroyKhata}
+            autoUpdateEnabled={autoUpdateEnabled}
+            onToggleAutoUpdate={handleToggleAutoUpdate}
+            onShowUpdateModal={(info) => {
+              setUpdateInfo(info);
+              setIsUpdateModalOpen(true);
+            }}
+            onToast={showToast}
+          />
+        )}
 
-      <UpdateNotificationModal
-        isOpen={isUpdateModalOpen}
-        updateInfo={updateInfo}
-        onClose={() => {
-          setIsUpdateModalOpen(false);
-          if (updateInfo?.latestVersion) {
-            sessionStorage.setItem('dismissed_app_update', updateInfo.latestVersion);
-          }
-        }}
-      />
+        {isUpdateModalOpen && (
+          <UpdateNotificationModal
+            isOpen={isUpdateModalOpen}
+            updateInfo={updateInfo}
+            onClose={() => {
+              setIsUpdateModalOpen(false);
+              if (updateInfo?.latestVersion) {
+                sessionStorage.setItem('dismissed_app_update', updateInfo.latestVersion);
+              }
+            }}
+          />
+        )}
 
-      <HistoryDrawer
-        isOpen={isHistoryOpen}
-        onClose={() => setIsHistoryOpen(false)}
-        kachaHistory={kachaHistory}
-        shuknoHistory={shuknoHistory}
-        kroyDb={kroyDb}
-        kroyKhataEnabled={kroyKhataEnabled}
-        onLoadKacha={handleLoadKacha}
-        onDeleteKacha={handleDeleteKacha}
-        onLoadShukno={handleLoadShukno}
-        onDeleteShukno={handleDeleteShukno}
-        onLoadKroyDate={handleLoadKroyDate}
-        onDeleteKroyDate={handleDeleteKroyDate}
-        currentView={currentView}
-      />
+        {isHistoryOpen && (
+          <HistoryDrawer
+            isOpen={isHistoryOpen}
+            onClose={() => setIsHistoryOpen(false)}
+            kachaHistory={kachaHistory}
+            shuknoHistory={shuknoHistory}
+            kroyDb={kroyDb}
+            kroyKhataEnabled={kroyKhataEnabled}
+            onLoadKacha={handleLoadKacha}
+            onDeleteKacha={handleDeleteKacha}
+            onLoadShukno={handleLoadShukno}
+            onDeleteShukno={handleDeleteShukno}
+            onLoadKroyDate={handleLoadKroyDate}
+            onDeleteKroyDate={handleDeleteKroyDate}
+            currentView={currentView}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };
