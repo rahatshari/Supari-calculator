@@ -1,4 +1,4 @@
-name: Build & Release Pure Native Android APK (সুপারি হিসাব)
+name: Build Offline Android APK
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build & Release Pure Native Supari APK
+    name: Generate Offline Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -23,66 +23,64 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: 🐘 Setup Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - name: 🟢 Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
-          gradle-version: '8.9'
+          node-version: 22
+          cache: 'npm'
 
-      - name: 📱 Setup Android SDK & Licenses
+      - name: 📦 Install npm dependencies
+        run: npm install
+
+      - name: 🔨 Build 100% Offline Web Bundle
+        run: npm run build
+
+      - name: 📱 Generate Capacitor Android Native Project
         run: |
-          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
-          if [ -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          fi
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          node scripts/configure-android.js
 
-      - name: 🏷️ Read Version & Bundle Offline Bengali Font
-        id: pkg_version
+      - name: ⚙️ Build Signed Release APK with Gradle
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          VERSION_CODE=$(node -p "require('./public/version.json').versionCode")
-          echo "APP_VERSION=${VERSION}" >> $GITHUB_ENV
-          echo "APP_VERSION_CODE=${VERSION_CODE}" >> $GITHUB_ENV
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
 
-          FONT_DIR="native-android/app/src/main/assets/fonts"
-          mkdir -p "$FONT_DIR"
-          if [ ! -s "$FONT_DIR/NotoSansBengali.ttf" ]; then
-            curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf" \
-              -o "$FONT_DIR/NotoSansBengali.ttf" || rm -f "$FONT_DIR/NotoSansBengali.ttf"
-          fi
-          ls -lh "$FONT_DIR" || true
-
-      - name: ⚙️ Build Signed Pure Native Release APK
-        working-directory: ./native-android
+      - name: 📋 Prepare APK for Download
         run: |
-          gradle assembleRelease --no-daemon
-          mkdir -p ../output-apk
-          cp app/build/outputs/apk/release/app-release.apk ../output-apk/supari-calculator-offline.apk
-          ls -lh ../output-apk/supari-calculator-offline.apk
+          mkdir -p output-apk
+          cp android/app/build/outputs/apk/release/app-release.apk output-apk/supari-calculator-offline.apk
+          ls -lh output-apk/supari-calculator-offline.apk
 
       - name: 🚀 Upload APK Artifact (Direct Download)
         uses: actions/upload-artifact@v4
         with:
-          name: supari-calculator-offline-apk-v${{ steps.pkg_version.outputs.version }}
+          name: supari-calculator-offline-apk
           path: output-apk/supari-calculator-offline.apk
           retention-days: 30
+
+      - name: 🏷️ Get Version from package.json
+        id: pkg_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
       - name: 🚀 Publish APK to GitHub Releases (Automatic)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.pkg_version.outputs.tag }}
-          name: "সুপারি হিসাব পিওর নেটিভ অ্যাপ (APK v${{ steps.pkg_version.outputs.version }})"
+          name: "সুপারি হিসাব অফলাইন অ্যাপ (APK v${{ steps.pkg_version.outputs.version }})"
           body: |
-            ## ⚡ সুপারি হিসাব পিওর নেটিভ অ্যান্ড্রয়েড অ্যাপ (APK ভার্সন ${{ steps.pkg_version.outputs.version }})
+            ## 🎉 সুপারি হিসাব অফলাইন অ্যান্ড্রয়েড অ্যাপ (APK ভার্সন ${{ steps.pkg_version.outputs.version }})
 
-            - ⚡ **০-মিলিসেকেন্ড ফাস্ট ওপেন:** WebView/Capacitor সরিয়ে সম্পূর্ণ পিওর নেটিভ Java ও Android Views দিয়ে তৈরি — আইকনে ক্লিক করার সাথে সাথেই ওপেন হবে।
-            - 🎨 **মূল অরিজিনাল ডিজাইন ও লেআউট:** এমারেল্ড গ্রিন হেডার, আধুনিক ড্রপডাউন নিয়ম নির্বাচন (২১/২০ ঘা ও ৮২/৮০ কেজি) এবং অফলাইন বাংলা ফন্ট।
-            - 🖼️ **দ্রুততম নেটিভ JPG মেমো সেভ ও শেয়ার:** ১-ক্লিকে সরাসরি মোবাইলের গ্যালারিতে হাই-রেজুলেশন রসিদ সেভ।
-            - 🔒 **স্থায়ী সিকিউর সাইনিং (`supari.keystore`):** পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি আপডেট করা যাবে।
+            - 🎨 **আপনার মূল অরিজিনাল ডিজাইন ও লেআউট ফিরিয়ে আনা হয়েছে**
+            - 🔽 **সব স্ক্রিনে ছোট আধুনিক ড্রপডাউন মেনু** (২১/২০ ঘা ও ৮২/৮০ কেজি নিয়ম নির্বাচন)
+            - ⚡ **দ্রুততম Release APK বিল্ড ও জিরো স্প্ল্যাশ স্ক্রিন** (আগের ডেবাগ বিল্ডের চেয়ে দ্রুত ওপেন)
+            - 🖼️ **১-ক্লিকে সরাসরি মোবাইলে JPG মেমো সেভ**
+            - 🔒 **স্থায়ী সিকিউর সাইনিং (`supari.keystore`) ও অটোমেটিক ইন-অ্যাপ আপডেট**
 
             **ডাউনলোড লিংক:** নিচের `supari-calculator-offline.apk` ফাইলে ক্লিক করে ডাউনলোড ও ইনস্টল করুন।
           files: output-apk/supari-calculator-offline.apk

@@ -5,11 +5,16 @@
   "server": {
     "androidScheme": "https"
   },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#ffffff"
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 0,
       "launchAutoHide": true,
-      "backgroundColor": "#f8fafc",
+      "launchFadeOutDuration": 0,
+      "backgroundColor": "#ffffff",
       "showSpinner": false
     }
   }

@@ -105,50 +105,26 @@ export const App: React.FC = () => {
     }
   });
 
-  // Shukno State
-  const [shuknoBags, setShuknoBags] = useState<number[]>(() => {
+  // Shukno State (read & parse localStorage strictly once on initial mount)
+  const [initialShukno] = useState<{
+    bags?: number[];
+    rule?: number;
+    rate?: string;
+    deductedEmptyKg?: number;
+  }>(() => {
     try {
       const saved = localStorage.getItem('shukno_draft_state');
-      if (saved) {
-        const state = JSON.parse(saved);
-        return state.bags || [];
-      }
+      if (saved) return JSON.parse(saved);
     } catch {}
-    return [];
+    return {};
   });
 
-  const [shuknoBaseRule, setShuknoBaseRule] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('shukno_draft_state');
-      if (saved) {
-        const state = JSON.parse(saved);
-        return state.rule || 82;
-      }
-    } catch {}
-    return 82;
-  });
-
-  const [shuknoPricePerHajar, setShuknoPricePerHajar] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem('shukno_draft_state');
-      if (saved) {
-        const state = JSON.parse(saved);
-        return state.rate || '';
-      }
-    } catch {}
-    return '';
-  });
-
-  const [shuknoDeductedEmptyKg, setShuknoDeductedEmptyKg] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('shukno_draft_state');
-      if (saved) {
-        const state = JSON.parse(saved);
-        return state.deductedEmptyKg || 0;
-      }
-    } catch {}
-    return 0;
-  });
+  const [shuknoBags, setShuknoBags] = useState<number[]>(initialShukno.bags || []);
+  const [shuknoBaseRule, setShuknoBaseRule] = useState<number>(initialShukno.rule || 82);
+  const [shuknoPricePerHajar, setShuknoPricePerHajar] = useState<string>(initialShukno.rate || '');
+  const [shuknoDeductedEmptyKg, setShuknoDeductedEmptyKg] = useState<number>(
+    initialShukno.deductedEmptyKg || 0
+  );
 
   // Kroy Khata Database & Active Date
   const [activeKroyDate, setActiveKroyDate] = useState<string>(getTodayDateStr());

@@ -1,8 +1,8 @@
 {
-  "version": "3.2.0",
-  "versionCode": 14,
-  "title": "সুপারি হিসাব v3.2.0 (Pure Native)",
-  "releaseNotes": "ভার্সন ৩.২.০: সম্পূর্ণ পিওর নেটিভ অ্যান্ড্রয়েড (০-মিলিসেকেন্ড ফাস্ট ওপেন), অফলাইন বাংলা ফন্ট, দ্রুত নেটিভ JPG মেমো সেভ এবং ওয়েব অ্যাপে ইনস্ট্যান্ট বুট-শেল ও কোড-স্প্লিটিং যুক্ত করা হয়েছে।",
+  "version": "3.2.1",
+  "versionCode": 15,
+  "title": "সুপারি হিসাব v3.2.1",
+  "releaseNotes": "ভার্সন ৩.২.১: আপনার মূল অরিজিনাল অ্যাপের হুবহু ডিজাইন রেখেই সুপার-ফাস্ট স্টার্টআপ অপটিমাইজেশন (ইনস্ট্যান্ট বুট-শেল, কোড-স্প্লিটিং, লেজি-লোড ও ফাস্ট WebView হার্ডওয়্যার অ্যাক্সিলারেশন) যুক্ত করা হয়েছে।",
   "downloadUrl": "https://github.com/rahatshari/Supari-calculator/releases/latest",
   "apkUrl": "https://github.com/rahatshari/Supari-calculator/releases/latest/download/supari-calculator-offline.apk"
 }
