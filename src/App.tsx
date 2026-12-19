@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import {
   AppView,
@@ -220,38 +220,67 @@ export const App: React.FC = () => {
     }
   };
 
-  // Sync Drafts
+  // Preload lazy views & common modals in background right after first paint so tapping is 0ms instant
   useEffect(() => {
+    const preload = () => {
+      import('./components/KachaPakaView');
+      import('./components/ShuknoView');
+      import('./components/HistoryDrawer');
+      import('./components/SettingsModal');
+      if (kroyKhataEnabled) {
+        import('./components/KroyKhataView');
+      }
+    };
+    const timer = window.setTimeout(preload, 300);
+    return () => window.clearTimeout(timer);
+  }, [kroyKhataEnabled]);
+
+  // Sync Drafts (skip redundant writes on initial mount; debounce typing-driven shukno state)
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    if (!mountedRef.current) return;
     localStorage.setItem('kacha_draft_items', JSON.stringify(kachaItems));
   }, [kachaItems]);
 
   useEffect(() => {
+    if (!mountedRef.current) return;
     localStorage.setItem('kacha_gha_rule', kachaGhaRule.toString());
   }, [kachaGhaRule]);
 
   useEffect(() => {
-    localStorage.setItem(
-      'shukno_draft_state',
-      JSON.stringify({
-        bags: shuknoBags,
-        rule: shuknoBaseRule,
-        rate: shuknoPricePerHajar,
-        deductedEmptyKg: shuknoDeductedEmptyKg,
-      })
-    );
+    if (!mountedRef.current) return;
+    const t = window.setTimeout(() => {
+      localStorage.setItem(
+        'shukno_draft_state',
+        JSON.stringify({
+          bags: shuknoBags,
+          rule: shuknoBaseRule,
+          rate: shuknoPricePerHajar,
+          deductedEmptyKg: shuknoDeductedEmptyKg,
+        })
+      );
+    }, 200);
+    return () => window.clearTimeout(t);
   }, [shuknoBags, shuknoBaseRule, shuknoPricePerHajar, shuknoDeductedEmptyKg]);
 
   useEffect(() => {
+    if (!mountedRef.current) return;
     localStorage.setItem(KROY_KHATA_DB_KEY, JSON.stringify(kroyDb));
   }, [kroyDb]);
 
   useEffect(() => {
+    if (!mountedRef.current) return;
     localStorage.setItem(KACHA_HIST_KEY, JSON.stringify(kachaHistory));
   }, [kachaHistory]);
 
   useEffect(() => {
+    if (!mountedRef.current) return;
     localStorage.setItem(SHUKNO_HIST_KEY, JSON.stringify(shuknoHistory));
   }, [shuknoHistory]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+  }, []);
 
   // URL Hash & History routing
   const navigate = useCallback((view: AppView, updateHash = true) => {
@@ -266,7 +295,7 @@ export const App: React.FC = () => {
       const targetHash = view === 'home' ? '#home' : `#${view}`;
       window.history.pushState({ view }, '', targetHash);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, [kroyKhataEnabled, showToast]);
 
   // Native Android Hardware Back Button Handling (Capacitor)

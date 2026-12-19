@@ -191,7 +191,6 @@ if (fs.existsSync(mainActivityPath)) {
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -204,7 +203,6 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView wv = this.bridge.getWebView();
             wv.setBackgroundColor(Color.WHITE);
-            wv.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             WebSettings settings = wv.getSettings();
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
             settings.setDomStorageEnabled(true);
