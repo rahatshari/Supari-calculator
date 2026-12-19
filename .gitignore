@@ -14,11 +14,6 @@ dist-ssr
 *.local
 android/
 build/
-.gradle/
-native-android/build/
-native-android/app/build/
-native-android/.gradle/
-output-apk/
 
 # Editor directories and files
 .vscode/*

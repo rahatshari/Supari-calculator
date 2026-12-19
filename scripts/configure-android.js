@@ -175,44 +175,4 @@ if (fs.existsSync(gradlePath)) {
   console.log(`✅ Version ${appVersion} (${appVersionCode}) & Permanent Keystore injected into build.gradle`);
 }
 
-// 6. Optimize MainActivity.java for fastest WebView cold start (white bg, hardware accel, cache)
-const mainActivityPath = path.join(
-  appDir,
-  'src',
-  'main',
-  'java',
-  'com',
-  'supari',
-  'calculator',
-  'MainActivity.java'
-);
-if (fs.existsSync(mainActivityPath)) {
-  const fastMainActivity = `package com.supari.calculator;
-
-import android.graphics.Color;
-import android.os.Bundle;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#059669"));
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebView wv = this.bridge.getWebView();
-            wv.setBackgroundColor(Color.WHITE);
-            WebSettings settings = wv.getSettings();
-            settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-            settings.setDomStorageEnabled(true);
-            settings.setDatabaseEnabled(true);
-        }
-    }
-}
-`;
-  fs.writeFileSync(mainActivityPath, fastMainActivity, 'utf8');
-  console.log('✅ MainActivity.java optimized for fastest WebView cold start');
-}
-
 console.log('🎉 Android configuration completed successfully!');

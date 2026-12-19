@@ -1,8 +1,8 @@
 {
-  "version": "3.2.2",
-  "versionCode": 16,
-  "title": "সুপারি হিসাব v3.2.2",
-  "releaseNotes": "ভার্সন ৩.২.২: অ্যাপের ভেতরের ইউআই স্মুথ ও ৬০ FPS ফাস্ট করা হয়েছে (ড্রয়ার/মডালে ল্যাগ রিমুভ, ব্যাকগ্রাউন্ড প্রিলোডিং, ইনস্ট্যান্ট ট্যাপ ও WebView অপটিমাইজেশন)।",
+  "version": "3.1.0",
+  "versionCode": 13,
+  "title": "সুপারি হিসাব v3.1.0",
+  "releaseNotes": "ভার্সন ৩.১.০: আপনার মূল অরিজিনাল অ্যাপের সম্পূর্ণ ডিজাইন ফিরিয়ে আনা হয়েছে! সাথে যুক্ত হয়েছে সব নিয়ম নির্বাচনে আধুনিক ছোট ড্রপডাউন মেনু এবং দ্রুতগতির Release APK অপ্টিমাইজেশন।",
   "downloadUrl": "https://github.com/rahatshari/Supari-calculator/releases/latest",
   "apkUrl": "https://github.com/rahatshari/Supari-calculator/releases/latest/download/supari-calculator-offline.apk"
 }

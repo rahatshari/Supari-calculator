@@ -1,3 +1,4 @@
+import html2canvas from 'html2canvas';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -76,7 +77,6 @@ export async function renderMemoHtmlToImage(
     if (contentHeight > 2400) targetScale = 1.15;
     if (contentHeight > 3800) targetScale = 1.0;
 
-    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(wrapper, {
       scale: targetScale,
       useCORS: false,
